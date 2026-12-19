@@ -4,7 +4,8 @@ import logging
 import random
 import re
 
-from quiz_generator import _get_client, _model
+from openai_models import complete, text_model
+from quiz_generator import _get_client
 
 logger = logging.getLogger(__name__)
 
@@ -376,8 +377,9 @@ def completed_text(data):
 
 
 async def _json_call(system, prompt):
-    response = await _get_client().chat.completions.create(
-        model=_model(),
+    response = await complete(
+        _get_client(),
+        model=text_model(),
         messages=[{"role": "system", "content": system}, {"role": "user", "content": prompt}],
         response_format={"type": "json_object"},
         temperature=0.4,

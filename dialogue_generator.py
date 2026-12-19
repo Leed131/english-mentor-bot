@@ -3,7 +3,8 @@ import json
 import logging
 import re
 
-from quiz_generator import _get_client, _model
+from openai_models import complete, text_model
+from quiz_generator import _get_client
 
 logger = logging.getLogger(__name__)
 
@@ -163,8 +164,9 @@ def parse_answers(value):
 
 
 async def _json_call(system, prompt):
-    response = await _get_client().chat.completions.create(
-        model=_model(), messages=[{"role":"system", "content":system},
+    response = await complete(
+        _get_client(),
+        model=text_model(), messages=[{"role":"system", "content":system},
                                   {"role":"user", "content":prompt}],
         response_format={"type":"json_object"}, temperature=0.4, max_tokens=3400,
         timeout=60,

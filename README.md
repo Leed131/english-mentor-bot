@@ -150,11 +150,33 @@ photo transcription uses the existing `OPENAI_VISION_MODEL` setting.
 | `OPENAI_API_KEY` | Yes | OpenAI API key used by both mentors |
 | `DISCORD_TOKEN` | Yes | Discord bot token |
 | `TELEGRAM_TOKEN` | Yes | Telegram bot token |
-| `OPENAI_MODEL` | No | Chat model; defaults to `gpt-4o-mini` |
+| `OPENAI_MODEL` | No | Text and exercise model; defaults to `gpt-6-luna` |
+| `OPENAI_VISION_MODEL` | No | Photo model; defaults to `gpt-6-luna` |
 | `DATABASE_URL` | Production | PostgreSQL URL; without it local development falls back to `sqlite:///study_memory.db` |
 
 Never commit real tokens. Use `.env.example` only as a reference; the
 application reads values from the process environment.
+
+### January 2027 model migration
+
+The text, exercise, and photo paths use Chat Completions with
+`gpt-6-luna` and reasoning effort `none`. For Luna, the requests use
+`max_completion_tokens` where a limit was previously set, omit custom
+sampling, and keep the existing JSON mode and exercise validators. The
+listed GPT-4o / GPT-4.1 model IDs scheduled for January 14 are mapped to
+Luna even if an old environment override remains; other overrides are
+retained. See the [OpenAI deprecation schedule](https://developers.openai.com/api/docs/deprecations)
+and [Luna migration guidance](https://help.openai.com/en/articles/20001600).
+
+Before deploying, use separate test bot tokens and a separate test database
+to check: a short Danish reply; DU3 Opgave 1 with six distinct answers and
+no key revealed before submission; a Danish writing correction; a synthetic
+photo with legible Danish text; and Discord grammar/task commands if used.
+Check both explicit overrides in Render and any linked environment groups.
+Do not start a second worker with the production Telegram token or database.
+The mocked tests do not establish live model quality or project access.
+This change does not migrate speech synthesis or transcription.
+
 
 ## Local setup
 

@@ -5,6 +5,8 @@ from pathlib import Path
 
 from openai import AsyncOpenAI
 
+from openai_models import complete, vision_model
+
 
 _client: AsyncOpenAI | None = None
 SUPPORTED_IMAGE_MIME_TYPES = {
@@ -24,11 +26,6 @@ def _get_client() -> AsyncOpenAI:
     return _client
 
 
-def _vision_model() -> str:
-    """Use a dedicated stronger model for images unless explicitly overridden."""
-    return os.getenv("OPENAI_VISION_MODEL") or "gpt-4o"
-
-
 VISION_SYSTEM_PROMPT = """
 You are a careful vision assistant for language-learning material.
 Actually inspect the attached image before answering. Read headings, tables,
@@ -42,8 +39,9 @@ of inventing text.
 
 async def recognize_text_from_image(url: str) -> str:
     """Extract readable text from an image URL for the existing Discord flow."""
-    response = await _get_client().chat.completions.create(
-        model=_vision_model(),
+    response = await complete(
+        _get_client(),
+        model=vision_model(),
         messages=[
             {"role": "system", "content": VISION_SYSTEM_PROMPT},
             {
@@ -97,8 +95,9 @@ async def analyze_image_file(
             "a few clear Danish examples."
         )
 
-    response = await _get_client().chat.completions.create(
-        model=_vision_model(),
+    response = await complete(
+        _get_client(),
+        model=vision_model(),
         messages=[
             {"role": "system", "content": VISION_SYSTEM_PROMPT},
             {

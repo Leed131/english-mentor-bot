@@ -5,7 +5,8 @@ from typing import Any
 
 from openai import AsyncOpenAI
 
-from mentor import DEFAULT_MODEL
+from openai_models import complete, text_model
+
 
 
 @dataclass(frozen=True)
@@ -47,8 +48,9 @@ async def evaluate_danish_writing(
         raise RuntimeError("OPENAI_API_KEY is not set")
 
     client = AsyncOpenAI(api_key=api_key)
-    response = await client.chat.completions.create(
-        model=os.getenv("OPENAI_MODEL") or DEFAULT_MODEL,
+    response = await complete(
+        client,
+        model=text_model(),
         temperature=0,
         response_format={"type": "json_object"},
         messages=[

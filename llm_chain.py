@@ -2,13 +2,16 @@ import os
 
 from openai import AsyncOpenAI
 
+from openai_models import complete, text_model
+
 
 client = AsyncOpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 
 async def run_chain(prompt):
-    response = await client.chat.completions.create(
-        model="gpt-4o",
+    response = await complete(
+        client,
+        model=text_model(),
         messages=[{"role": "user", "content": prompt}]
     )
     return response.choices[0].message.content.strip()

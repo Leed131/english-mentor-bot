@@ -59,7 +59,9 @@ async def on_message(message):
                 voice_path = await generate_speech(reply)
                 await message.channel.send(f"💬 {reply}")
                 await message.channel.send(
-                    file=discord.File(voice_path, filename="response.mp3")
+                    file=discord.File(
+                        voice_path, filename="response" + os.path.splitext(voice_path)[1]
+                    )
                 )
                 log_interaction(user_id, "audio_dialogue", reply)
             except Exception as error:

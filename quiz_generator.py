@@ -4,6 +4,8 @@ from typing import Any
 
 from openai import AsyncOpenAI
 
+from ai_models import question, text_model
+
 
 _client: AsyncOpenAI | None = None
 
@@ -16,10 +18,6 @@ def _get_client() -> AsyncOpenAI:
             raise RuntimeError("OPENAI_API_KEY is not set")
         _client = AsyncOpenAI(api_key=api_key)
     return _client
-
-
-def _model() -> str:
-    return os.getenv("OPENAI_MODEL") or "gpt-4o-mini"
 
 
 def _validate_questions(payload: Any, topic: str, count: int) -> list[dict[str, Any]]:
@@ -131,8 +129,7 @@ Rules:
 """
 
     response = await _get_client().chat.completions.create(
-        model=_model(),
-        temperature=0.4,
+        **question(text_model(), temperature=0.4, max_tokens=2400),
         response_format={"type": "json_object"},
         messages=[
             {
@@ -141,7 +138,6 @@ Rules:
             },
             {"role": "user", "content": prompt},
         ],
-        max_tokens=2400,
     )
     content = response.choices[0].message.content
     if not content:

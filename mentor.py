@@ -4,7 +4,8 @@ from typing import Final
 
 from openai import AsyncOpenAI
 
-DEFAULT_MODEL: Final = "gpt-4o-mini"
+from ai_models import question, text_model
+
 MAX_HISTORY_MESSAGES: Final = 20
 
 ENGLISH_TUTOR_PROMPT: Final = """
@@ -80,8 +81,7 @@ class LanguageMentor:
                 )
 
             response = await self._get_client().chat.completions.create(
-                model=os.getenv("OPENAI_MODEL") or DEFAULT_MODEL,
-                temperature=0.7,
+                **question(text_model(), temperature=0.7),
                 messages=[
                     *system_messages,
                     *history,

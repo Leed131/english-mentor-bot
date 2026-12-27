@@ -5,7 +5,7 @@ from typing import Any
 
 from openai import AsyncOpenAI
 
-from mentor import DEFAULT_MODEL
+from ai_models import question, text_model
 
 
 @dataclass(frozen=True)
@@ -48,8 +48,7 @@ async def evaluate_danish_writing(
 
     client = AsyncOpenAI(api_key=api_key)
     response = await client.chat.completions.create(
-        model=os.getenv("OPENAI_MODEL") or DEFAULT_MODEL,
-        temperature=0,
+        **question(text_model(), temperature=0),
         response_format={"type": "json_object"},
         messages=[
             {

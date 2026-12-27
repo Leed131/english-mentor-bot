@@ -8,9 +8,9 @@ AI language tutors I built while learning Danish myself: an English mentor on Di
 - **Spaced repetition** for Danish verbs (1 → 3 → 7 → 14 → 30 days), with idempotent answers so a double tap cannot inflate progress.
 - **Guarded AI generation** — generated exam-style exercises are validated against a schema, solved independently by a second model call without seeing the answer key, repaired up to two times, and replaced by hand-reviewed reserve tasks if generation fails. Answers are graded locally against the saved key, not by the model.
 - **Multimodal input** — voice messages (speech-to-text), photos of exercises (vision) and text.
-- **Tested and deployed** — 93 automated tests; runs as a single background worker on Render with PostgreSQL.
+- **Tested and deployed** — 112 automated tests; runs as a single background worker on Render with PostgreSQL.
 
-**Stack:** Python · OpenAI API · SQLAlchemy · PostgreSQL · discord.py · python-telegram-bot · pydub/ffmpeg · Render
+**Stack:** Python · OpenAI API · SQLAlchemy · PostgreSQL · discord.py · python-telegram-bot · ffmpeg · Render
 
 ---
 
@@ -150,7 +150,8 @@ photo transcription uses the existing `OPENAI_VISION_MODEL` setting.
 | `OPENAI_API_KEY` | Yes | OpenAI API key used by both mentors |
 | `DISCORD_TOKEN` | Yes | Discord bot token |
 | `TELEGRAM_TOKEN` | Yes | Telegram bot token |
-| `OPENAI_MODEL` | No | Chat model; defaults to `gpt-4o-mini` |
+| `OPENAI_MODEL` | No | Chat model; defaults to `gpt-6-luna` |
+| `OPENAI_VISION_MODEL` | No | Model that reads photos; defaults to `gpt-6-luna` |
 | `DATABASE_URL` | Production | PostgreSQL URL; without it local development falls back to `sqlite:///study_memory.db` |
 
 Never commit real tokens. Use `.env.example` only as a reference; the
@@ -204,4 +205,20 @@ The database tables are initialized automatically before both bots start. Keep
 the existing single Background Worker and the same start command; Discord and
 Telegram still run together in one process.
 
-The speech feature uses `pydub` and requires `ffmpeg` in the Render runtime.
+The voice comes from OpenAI as bare sound and `ffmpeg` makes the mp3 for the chat.
+Render's native runtime has it. Without `ffmpeg` the bot sends a WAV file.
+
+## Models
+
+All model names are in `ai_models.py`, with the day each old one is switched off.
+To replace one, change it there and run the tests; no other file names a model.
+
+| Work | Model |
+| --- | --- |
+| Conversation, exercises, feedback, photos | `gpt-6-luna` |
+| Reading aloud | `gpt-realtime-2.1-mini` |
+| Understanding voice messages | `gpt-transcribe` |
+
+The voice is a live one, made for conversation, so it could answer a text instead of
+reading it. `speech.py` compares the words that were spoken with the words that were
+written, asks once more if they differ, and otherwise sends no sound.

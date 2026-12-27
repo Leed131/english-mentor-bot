@@ -3,7 +3,8 @@ import json
 import logging
 import re
 
-from quiz_generator import _get_client, _model
+from ai_models import question, text_model
+from quiz_generator import _get_client
 
 logger = logging.getLogger(__name__)
 
@@ -164,9 +165,10 @@ def parse_answers(value):
 
 async def _json_call(system, prompt):
     response = await _get_client().chat.completions.create(
-        model=_model(), messages=[{"role":"system", "content":system},
-                                  {"role":"user", "content":prompt}],
-        response_format={"type":"json_object"}, temperature=0.4, max_tokens=3400,
+        **question(text_model(), temperature=0.4, max_tokens=3400),
+        messages=[{"role":"system", "content":system},
+                  {"role":"user", "content":prompt}],
+        response_format={"type":"json_object"},
         timeout=60,
     )
     return json.loads(response.choices[0].message.content or "{}")
